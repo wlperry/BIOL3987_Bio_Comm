@@ -53,3 +53,16 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# ---- BIOL 3987 ----
+# Student names and student work: NEVER commit (FERPA; repo is public)
+data/
+student_talks/
+output/
+
+# Rendered Quarto pages
+pages/*.html
+pages/*_files/
+
+# macOS
+.DS_Store

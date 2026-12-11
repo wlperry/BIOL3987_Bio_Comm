@@ -1,0 +1,39 @@
+---
+title: "Welcome to BIOL 3987"
+format:
+  html:
+    toc: false
+    anchor-sections: false
+    code-copy: false
+    embed-resources: false
+execute:
+  echo: false
+---
+
+## About this course
+
+Welcome! This is a discussion course built around your talks. Each of you
+will give a presentation and share three pieces of work with the class:
+an **abstract**, a **poster or flyer**, and your **slides**.
+
+## Where to find things
+
+- **Talk schedule** is on the *Talks* page here in Canvas
+- **Everyone's abstracts, flyers, and slides** are in *Files → Student_Talks*, one folder per speaker
+- **Assignments** (where you upload your materials) are in the *Modules* tab
+- **Grades** are in the *Grades* tab
+
+## When we meet
+
+| Day      | Time               | What happens                 |
+|----------|--------------------|------------------------------|
+| Tuesday  | 10:00 – 10:50 am   | Student talks and discussion |
+| Thursday | 10:00 – 10:50 am   | Student talks and discussion |
+
+## Getting help
+
+1. Check this Canvas site and the discussion board
+2. Come to office hours: [days, times, room]
+3. Email me: [email address]
+
+*Page last updated: `r format(Sys.Date(), "%B %d, %Y")`*
