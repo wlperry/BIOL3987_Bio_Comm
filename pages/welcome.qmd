@@ -1,5 +1,6 @@
 ---
 title: "Welcome to BIOL 3987"
+engine: knitr
 format:
   html:
     toc: false
@@ -8,32 +9,45 @@ format:
     embed-resources: false
 execute:
   echo: false
+params:
+  course_id: 591518   # 01_welcome_page.R overrides this with course_id from 00_setup.R
 ---
+
+```{r}
+course_path <- paste0("/courses/", params$course_id)
+```
+
+<p style="font-size: 1.2em; padding: 0.75em 1em; background: #f2f2f2; border-left: 5px solid #7a0019;">
+
+<strong>📅 <a href="`r course_path`/pages/talks">See the talk schedule →</a></strong><br> Who is speaking when, with links to each speaker's abstract, flyer, and slides.
+
+</p>
+
+## Bill Perry - SSB 13 - wlperry@d.umn.edu
 
 ## About this course
 
-Welcome! This is a discussion course built around your talks. Each of you
-will give a presentation and share three pieces of work with the class:
-an **abstract**, a **poster or flyer**, and your **slides**.
+Welcome! This course is focused on fine tuning your presentations and we will do a few different versions of presenting and evaluating each others work. Each of you will give a presentation and share three pieces of work with the class: an **abstract**, a **flyer**, and your **slides**.
 
 ## Where to find things
 
-- **Talk schedule** is on the *Talks* page here in Canvas
-- **Everyone's abstracts, flyers, and slides** are in *Files → Student_Talks*, one folder per speaker
+- **Talk schedule** is on the <a href="`r course_path`/pages/talks">Talks page</a>
+- **Everyone's abstracts, flyers, and slides** are in <a href="`r course_path`/files/folder/Student_Talks">Files → Student_Talks</a>, one folder per speaker
 - **Assignments** (where you upload your materials) are in the *Modules* tab
 - **Grades** are in the *Grades* tab
 
 ## When we meet
 
-| Day      | Time               | What happens                 |
-|----------|--------------------|------------------------------|
-| Tuesday  | 10:00 – 10:50 am   | Student talks and discussion |
-| Thursday | 10:00 – 10:50 am   | Student talks and discussion |
+| Day      | Time             | What happens                 |
+|----------|------------------|------------------------------|
+| Tuesday  | 10:00 – 10:50 am | Student talks and discussion |
+| Thursday | 10:00 – 10:50 am | Student talks and discussion |
 
 ## Getting help
 
-1. Check this Canvas site and the discussion board
-2. Come to office hours: [days, times, room]
-3. Email me: [email address]
+1.  Check this Canvas site and the discussion board
+2.  Come to office hours: To Be Determined
+3.  Office: Swenson Science Hall Room 13 - take elevator to the Ground Floor or enter off the street - no stairs.
+4.  Email me: wlperry\@d.umn.edu
 
 *Page last updated: `r format(Sys.Date(), "%B %d, %Y")`*

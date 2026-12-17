@@ -18,7 +18,7 @@ source(here::here("R", "00_setup.R"))
 
 # Only matters the first time, when the assignment gets created.
 # The CSV on your Mac is updated either way.
-dry_run <- TRUE
+dry_run <- FALSE
 
 students_df <- get_roster()
 
@@ -37,27 +37,31 @@ title_assignment <- find_assignment(title_assignment_name)
 if (is.null(title_assignment)) {
   title_assignment <- canvas_send(
     path_parts = list("courses", course_id, "assignments"),
-    body = list(assignment = list(
-      name             = title_assignment_name,
-      description      = str_c(
-        "<p>Type the title of your talk on the <strong>first line</strong> ",
-        "and submit. Nothing else is needed.</p>",
-        "<p>If your title changes, just submit again. Your newest title ",
-        "is used everywhere on the course site: the Talks page, the ",
-        "calendar, and your Q&amp;A discussion.</p>"
-      ),
-      submission_types = list("online_text_entry"),
-      grading_type     = "not_graded",
-      points_possible  = 0,
-      published        = TRUE
-    )),
+    body = list(
+      assignment = list(
+        name = title_assignment_name,
+        description = str_c(
+          "<p>Type the title of your talk on the <strong>first line</strong> ",
+          "and submit. Nothing else is needed.</p>",
+          "<p>If your title changes, just submit again. Your newest title ",
+          "is used everywhere on the course site: the Talks page, the ",
+          "calendar, and your Q&amp;A discussion.</p>"
+        ),
+        submission_types = list("online_text_entry"),
+        grading_type = "not_graded",
+        points_possible = 0,
+        published = TRUE
+      )
+    ),
     label = str_c("create assignment '", title_assignment_name, "'")
   )
 }
 
 if (is.null(title_assignment)) {
   stop(
-    "The '", title_assignment_name, "' assignment doesn't exist yet. ",
+    "The '",
+    title_assignment_name,
+    "' assignment doesn't exist yet. ",
     "Set dry_run <- FALSE and run again to create it."
   )
 }
@@ -70,7 +74,9 @@ title_assignment$html_url
 html_to_title <- function(body) {
   body %>%
     str_replace_all("(?i)<br\\s*/?>|</p>|</div>|</h[1-6]>", "\n") %>%
-    map_chr(\(b) xml2::xml_text(xml2::read_html(str_c("<div>", b, "</div>")))) %>%
+    map_chr(\(b) {
+      xml2::xml_text(xml2::read_html(str_c("<div>", b, "</div>")))
+    }) %>%
     str_split("\n") %>%
     map_chr(\(lines) {
       lines %>%
@@ -85,7 +91,11 @@ html_to_title <- function(body) {
 
 submissions <- canvas_req() %>%
   req_url_path_append(
-    "courses", course_id, "assignments", title_assignment$id, "submissions"
+    "courses",
+    course_id,
+    "assignments",
+    title_assignment$id,
+    "submissions"
   ) %>%
   canvas_get_all() %>%
   keep(\(s) !is.null(s$body) && nzchar(s$body))
@@ -94,11 +104,13 @@ titles_df <- if (length(submissions) == 0) {
   tibble(user_id = integer(), body = character(), submitted_at = character())
 } else {
   submissions %>%
-    map(\(s) tibble(
-      user_id      = s$user_id,
-      body         = s$body,
-      submitted_at = s$submitted_at %||% NA_character_
-    )) %>%
+    map(\(s) {
+      tibble(
+        user_id = s$user_id,
+        body = s$body,
+        submitted_at = s$submitted_at %||% NA_character_
+      )
+    }) %>%
     list_rbind()
 }
 
@@ -110,10 +122,18 @@ titles_df <- titles_df %>%
     by = "user_id"
   )
 
-message(nrow(titles_df), " of ", nrow(students_df), " students have submitted a title")
+message(
+  nrow(titles_df),
+  " of ",
+  nrow(students_df),
+  " students have submitted a title"
+)
 
 # 3. Update the schedule CSV ---------------------------------------------
-schedule_df <- read_csv(schedule_file, col_types = cols(.default = col_character()))
+schedule_df <- read_csv(
+  schedule_file,
+  col_types = cols(.default = col_character())
+)
 
 if (!"title_override" %in% names(schedule_df)) {
   schedule_df <- schedule_df %>% mutate(title_override = NA_character_)
@@ -148,7 +168,14 @@ updated_df %>%
 updated_df %>%
   mutate(talk_title = talk_title_new) %>%
   select(-submitted_title, -talk_title_new) %>%
-  select(talk_date, speaker, folder_name, talk_title, title_override, everything()) %>%
+  select(
+    talk_date,
+    speaker,
+    folder_name,
+    talk_title,
+    title_override,
+    everything()
+  ) %>%
   write_csv(schedule_file, na = "")
 
 message(nrow(changes_df), " title(s) updated in data/talk_schedule.csv")

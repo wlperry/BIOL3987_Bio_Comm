@@ -21,7 +21,11 @@ canvas_req() %>%
   pluck("name")
 
 # 2. Render and keep just the page content -------------------------------
-quarto_render(qmd_file, output_format = "html")
+quarto_render(
+  qmd_file,
+  output_format  = "html",
+  execute_params = list(course_id = course_id)
+)
 
 page_doc  <- read_html(html_file)
 main_node <- xml_find_first(page_doc, "//main[@id='quarto-document-content']")

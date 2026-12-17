@@ -17,7 +17,7 @@ source(here::here("R", "00_setup.R"))
 
 # TRUE  = local folders and CSV only, Canvas untouched
 # FALSE = also create the Canvas folders
-dry_run <- TRUE
+dry_run <- FALSE
 
 students_df <- get_roster()
 
@@ -36,8 +36,10 @@ schedule_df <- if (file.exists(schedule_file)) {
   read_csv(schedule_file, col_types = cols(.default = col_character()))
 } else {
   tibble(
-    talk_date = character(), speaker = character(),
-    folder_name = character(), talk_title = character(),
+    talk_date = character(),
+    speaker = character(),
+    folder_name = character(),
+    talk_title = character(),
     title_override = character()
   )
 }
@@ -49,17 +51,24 @@ if (!"title_override" %in% names(schedule_df)) {
 new_rows_df <- students_df %>%
   filter(!sortable_name %in% schedule_df$speaker) %>%
   transmute(
-    talk_date   = NA_character_,
-    speaker     = sortable_name,
+    talk_date = NA_character_,
+    speaker = sortable_name,
     folder_name,
-    talk_title  = NA_character_,
+    talk_title = NA_character_,
     title_override = NA_character_
   )
 
 schedule_df <- schedule_df %>%
   mutate(folder_name = make_folder_name(speaker)) %>%
   bind_rows(new_rows_df) %>%
-  select(talk_date, speaker, folder_name, talk_title, title_override, everything()) %>%
+  select(
+    talk_date,
+    speaker,
+    folder_name,
+    talk_title,
+    title_override,
+    everything()
+  ) %>%
   arrange(talk_date, speaker)
 
 write_csv(schedule_df, schedule_file, na = "")

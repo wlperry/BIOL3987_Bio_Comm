@@ -1,0 +1,194 @@
+---
+# Peer-evaluation forms, as a Word file and a PDF.
+#
+# R/10_peer_forms.R renders this once per file, with params$forms filled in
+# from course_content/peer_forms.csv. Click Render to see the sample below.
+#
+# The look:
+#   Word  peer_form_style.docx, next to this file. Open it in Word and change
+#         its styles (Normal, Heading 2, Form Info, Write Line, Cut Line,
+#         Write Space and the Table style).
+#   PDF   the Typst settings in the {=typst} block below the YAML.
+#
+# Each form is half a sheet (two per page, cut in half), or a whole sheet
+# when full_page is true. At the bottom is the reviewer's strip: the reviewer
+# writes their name there; you grade it, cut it off and keep it, and hand the
+# rest of the form back to the author.
+format:
+  docx:
+    reference-doc: peer_form_style.docx
+  typst:
+    papersize: us-letter
+    margin:
+      x: 0.6in
+      y: 0.5in
+    mainfont: Arial
+    fontsize: 10.5pt
+    page-numbering: false
+    fig-format: png # no figures; svg would need XQuartz on a Mac
+execute:
+  echo: false
+params:
+  header: "BIOL 3987"
+  forms:
+    value: # one sample form; 10_peer_forms.R replaces this list
+      - title: "Idea pitch"
+        when: "Meeting 2 | Tue Jan 19"
+        who: "Presenter"
+        name: ""
+        rate:
+          - "The \"But\" (the problem or gap) is clear"
+          - "I can say why it matters to a biology major"
+        write:
+          - "Which of the 3 topics would you most want to hear about, and why?"
+        full_page: false
+        copies: 2
+---
+
+```{=typst}
+#set par(spacing: 0.8em)
+#show heading: set block(above: 0pt, below: 4pt)
+#show heading.where(level: 2): set text(size: 15pt, weight: "bold")
+#set table(
+  inset: (x: 4pt, y: 4.5pt),
+  stroke: (x, y) => (bottom: if y == 0 { 0.6pt } else { 0.3pt + luma(200) }),
+)
+#let rule-lines(n) = for i in range(n) {
+  v(0.27in)
+  line(length: 100%, stroke: 0.4pt + luma(150))
+}
+```
+
+```{r}
+#| results: asis
+word <- knitr::pandoc_to("docx") # FALSE when making the PDF
+out <- function(...) cat(..., sep = "")
+
+# A little raw Word or Typst code; each output skips the other's
+word_code <- function(x) if (word) out("\n```{=openxml}\n", x, "\n```\n\n")
+pdf_code <- function(x) if (!word) out("\n```{=typst}\n", x, "\n```\n\n")
+
+# Text from the CSV, made safe for markdown and for Typst strings
+md <- function(x) gsub("([][\\\\`*_<>#|$])", "\\\\\\1", x)
+typst_string <- function(x) {
+  paste0("\"", gsub("\"", "\\\\\"", gsub("\\\\", "\\\\\\\\", x)), "\"")
+}
+
+blank <- function(n) strrep("\\_", n)
+
+# Lines to write on
+write_lines <- function(n) {
+  if (word) {
+    out(strrep("::: {custom-style=\"Write Line\"}\n&nbsp;\n:::\n\n", n))
+  } else {
+    pdf_code(paste0("#rule-lines(", n, ")"))
+  }
+}
+
+# "One thing that worked" and "One thing to change first", side by side
+last_two <- function(n) {
+  if (word) {
+    out("| **One thing that worked** | **One thing to change first** |\n")
+    out("|:", strrep("-", 60), "|:", strrep("-", 60), "|\n")
+    space <- "[&nbsp;]{custom-style=\"Write Space\"}"
+    out(strrep(paste0("| ", space, " | ", space, " |\n"), n), "\n")
+  } else {
+    pdf_code(paste0(
+      "#grid(columns: (1fr, 1fr), column-gutter: 0.35in,\n",
+      "  [*One thing that worked* #rule-lines(", n, ")],\n",
+      "  [*One thing to change first* #rule-lines(", n, ")],\n)"
+    ))
+  }
+}
+
+# The reviewer's strip, which you cut off and keep
+reviewer_strip <- function() {
+  note <- "✂ Instructor: grade, then cut off and keep"
+  if (word) {
+    out("::: {custom-style=\"Cut Line\"}\n", note, "\n:::\n\n")
+  } else {
+    pdf_code(paste0(
+      "#v(1fr)\n", # push the strip to the bottom of the form
+      "#line(length: 100%, stroke: (thickness: 0.8pt, dash: \"dashed\"))\n",
+      "#block(above: 3pt, below: 6pt, text(8pt, fill: luma(110), ", typst_string(note), "))"
+    ))
+  }
+  out("Reviewer: ", blank(30), "     Grade:    ✓+    ✓    0\n\n")
+}
+
+one_form <- function(f, second_half) {
+  full <- isTRUE(f$full_page)
+  rate <- unlist(f$rate)
+  write <- unlist(f$write)
+
+  if (second_half) {
+    # where to cut the sheet in half
+    if (word) out("::: {custom-style=\"Cut Line\"}\n✂\n:::\n\n")
+  }
+  # PDF: the form fills exactly half the page (or all of it)
+  # PDF: the form fills exactly half the page (or all of it). Between the
+  # two halves is the line where you cut the sheet.
+  gap <- if (full) "0in" else "0.2in"
+  pdf_code(paste0(
+    "#block(width: 100%, height: ", if (full) "100%" else "50%",
+    ", above: 0pt, below: 0pt, breakable: false, inset: (",
+    if (second_half) "top" else "bottom", ": ", gap, "))[",
+    if (second_half) {
+      paste0("\n#place(top, dy: -", gap, ", line(length: 100%, stroke: (paint: luma(150), dash: \"dashed\")))")
+    }
+  ))
+
+  # Title, then the course and when it's used
+  out("## ", md(f$title), "\n\n")
+  info <- paste0(params$header, " | ", f$when)
+  if (word) {
+    out("::: {custom-style=\"Form Info\"}\n", md(info), "\n:::\n\n")
+  } else {
+    pdf_code(paste0("#block(below: 10pt, text(9pt, fill: luma(110), ", typst_string(info), "))"))
+  }
+
+  # Who the form is about: a blank, or their name
+  name <- if (nzchar(f$name %||% "")) paste0("**", md(f$name), "**") else blank(45)
+  out(md(f$who), ": ", name, "\n\n")
+
+  # Items rated 1-3
+  if (length(rate) > 0) {
+    out("| Circle one for each | Not yet | Mostly | Yes |\n")
+    out("|:", strrep("-", 80), "|:", strrep("-", 9), ":|:", strrep("-", 9),
+        ":|:", strrep("-", 9), ":|\n")
+    out(paste0("| ", md(rate), " | 1 | 2 | 3 |\n"), "\n")
+  }
+
+  # Questions answered on lines
+  for (w in write) {
+    out(md(w), "\n\n")
+    write_lines(if (full) 2 else 1)
+  }
+
+  last_two(if (full) 5 else 3)
+  reviewer_strip()
+  pdf_code("]") # end of the PDF block
+}
+
+# Lay out every copy of every form: two half-page forms to a sheet, or one
+# full-page form
+forms <- params$forms
+if (is.data.frame(forms)) {
+  # forms passed in by 10_peer_forms.R arrive as a table: one row per form
+  forms <- lapply(seq_len(nrow(forms)), \(i) lapply(forms, \(col) col[[i]]))
+}
+used <- 0 # how much of the current sheet is used: 0, 1 (top half) or 2
+for (f in forms) {
+  for (copy in seq_len(f$copies %||% 1)) {
+    full <- isTRUE(f$full_page)
+    second_half <- !full && used == 1
+    if (used > 0 && !second_half) {
+      word_code("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")
+      pdf_code("#pagebreak()")
+      used <- 0
+    }
+    one_form(f, second_half)
+    used <- if (full) 2 else used + 1
+  }
+}
+```
